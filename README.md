@@ -18,3 +18,9 @@ View your app in AI Studio: https://ai.studio/apps/drive/1R33Gs5w1H_-yf9Hf1sP7Ou
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Before you publish
+
+The Gemini API key is built into the browser code (see `define` in `vite.config.ts`), so anyone who opens a published build can read it. Run it locally or in AI Studio, or put the Gemini call behind a small server first.
+
+Design rules are in [DESIGN.md](DESIGN.md).

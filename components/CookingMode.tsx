@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Recipe } from '../types';
-import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, VolumeX, CheckCircle, RotateCcw, Clock } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX, RotateCcw, Clock } from 'lucide-react';
 
 interface CookingModeProps {
   recipe: Recipe;
@@ -13,7 +13,6 @@ const CookingMode: React.FC<CookingModeProps> = ({ recipe, onClose }) => {
   const [isCompleted, setIsCompleted] = useState(false);
   
   const step = recipe.steps[currentStepIndex];
-  const progress = ((currentStepIndex + 1) / recipe.steps.length) * 100;
   
   // TTS Setup
   const speak = (text: string) => {
@@ -66,98 +65,64 @@ const CookingMode: React.FC<CookingModeProps> = ({ recipe, onClose }) => {
      return () => window.speechSynthesis.cancel();
   }, []);
 
+  // Keyboard: arrows for the steps, Escape to leave
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' && !isCompleted) handleNext();
+      else if (e.key === 'ArrowLeft') handlePrev();
+      else if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { rootRef.current?.focus(); }, [isCompleted]);
+
   if (isCompleted) {
     return (
-        <div className="fixed inset-0 bg-emerald-50 z-50 flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-300">
-            <div className="bg-white p-10 rounded-3xl shadow-xl max-w-lg w-full">
-                <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle size={40} />
-                </div>
-                <h2 className="text-3xl font-bold text-slate-800 mb-2">Bon Appétit!</h2>
-                <p className="text-slate-600 mb-8">You've finished cooking {recipe.title}. Enjoy your meal!</p>
-                <div className="flex gap-4 justify-center">
-                    <button onClick={() => { setIsCompleted(false); setCurrentStepIndex(0); }} className="px-6 py-3 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl font-medium transition-colors flex items-center gap-2">
-                        <RotateCcw size={20} /> Cook Again
-                    </button>
-                    <button onClick={onClose} className="px-6 py-3 bg-emerald-600 text-white hover:bg-emerald-700 rounded-xl font-medium transition-colors shadow-lg shadow-emerald-200">
-                        Back to Recipes
-                    </button>
-                </div>
-            </div>
+      <div className="cook" ref={rootRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Finished cooking">
+        <div className="done-body">
+          <h2>Bon appétit</h2>
+          <p>You’ve finished cooking {recipe.title}. Enjoy your meal.</p>
+          <div>
+            <button type="button" onClick={onClose} className="btn btn-next">Back to recipes</button>
+            <button type="button" onClick={() => { setIsCompleted(false); setCurrentStepIndex(0); }} className="btn">
+              <RotateCcw size={20} strokeWidth={1.75} /> Cook again
+            </button>
+          </div>
         </div>
+      </div>
     );
   }
 
   return (
-    <div className="fixed inset-0 bg-slate-900 text-white z-50 flex flex-col h-full overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b border-slate-800 bg-slate-900/50 backdrop-blur-md">
-        <button 
-          onClick={onClose}
-          className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-400 hover:text-white"
-        >
-          <ArrowLeft size={24} />
+    <div className="cook" ref={rootRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Cooking ${recipe.title}`}>
+      <div className="cook-head">
+        <button type="button" onClick={onClose} className="icon-btn" aria-label="Back to recipes">
+          <ArrowLeft size={24} strokeWidth={1.75} />
         </button>
-        <div className="text-center">
-          <h2 className="text-lg font-semibold text-slate-200 line-clamp-1 max-w-[200px] md:max-w-md">
-            {recipe.title}
-          </h2>
-          <div className="text-sm text-slate-500">
-            Step {currentStepIndex + 1} of {recipe.steps.length}
-          </div>
-        </div>
-        <div className="w-10"></div> {/* Spacer for alignment */}
+        <h2>{recipe.title}</h2>
+        <span>Step {currentStepIndex + 1} of {recipe.steps.length}</span>
       </div>
 
-      {/* Progress Bar */}
-      <div className="h-2 bg-slate-800 w-full">
-        <div 
-          className="h-full bg-emerald-500 transition-all duration-500 ease-out" 
-          style={{ width: `${progress}%` }}
-        />
+      <div className="steps" aria-hidden="true">
+        {recipe.steps.map((_, i) => <i key={i} className={i <= currentStepIndex ? 'on' : undefined} />)}
       </div>
 
-      {/* Main Step Content */}
-      <div className="flex-1 flex flex-col items-center justify-center p-8 md:p-12 lg:p-20 text-center overflow-y-auto">
-        <div className="max-w-3xl mx-auto">
-            {step.duration && (
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-emerald-400 rounded-full text-lg font-medium mb-8">
-                    <Clock size={20} />
-                    {step.duration}
-                </div>
-            )}
-            
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mb-12 text-slate-100">
-              {step.instruction}
-            </h1>
-        </div>
+      <div className="cook-body" aria-live="polite">
+        {step.duration && <div className="timer"><Clock size={20} strokeWidth={1.75} /> {step.duration}</div>}
+        <h1>{step.instruction}</h1>
       </div>
 
-      {/* Controls */}
-      <div className="p-6 md:p-10 border-t border-slate-800 bg-slate-900 flex justify-between items-center gap-4">
-        <button 
-          onClick={handlePrev}
-          disabled={currentStepIndex === 0}
-          className="p-4 md:px-8 md:py-4 rounded-2xl bg-slate-800 text-slate-300 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-        >
-          <ChevronLeft size={32} />
+      <div className="cook-foot">
+        <button type="button" onClick={handlePrev} disabled={currentStepIndex === 0} className="btn btn-back">Previous</button>
+        <button type="button" onClick={handleSpeakToggle} className={isSpeaking ? 'btn speaking' : 'btn'} title="Read aloud">
+          {isSpeaking ? <VolumeX size={24} strokeWidth={1.75} /> : <Volume2 size={24} strokeWidth={1.75} />}
+          {isSpeaking ? 'Stop' : 'Read'}
         </button>
-
-        <button 
-          onClick={handleSpeakToggle}
-          className={`p-6 rounded-full transition-all transform hover:scale-105 active:scale-95 shadow-xl ${
-            isSpeaking ? 'bg-amber-500 text-white animate-pulse' : 'bg-slate-700 text-white hover:bg-slate-600'
-          }`}
-          title="Read Aloud"
-        >
-          {isSpeaking ? <VolumeX size={32} /> : <Volume2 size={32} />}
-        </button>
-
-        <button 
-          onClick={handleNext}
-          className="p-4 md:px-8 md:py-4 rounded-2xl bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/50 transition-all"
-        >
-           <ChevronRight size={32} />
+        <button type="button" onClick={handleNext} className="btn btn-next">
+          {currentStepIndex < recipe.steps.length - 1 ? 'Next' : 'Finish'}
         </button>
       </div>
     </div>

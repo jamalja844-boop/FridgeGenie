@@ -2,30 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f6f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1719" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Take a photo of your open fridge and get five recipes, a shopping list and step-by-step cooking instructions." />
     <title>FridgeGenie - AI Culinary Assistant</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-      body {
-        font-family: 'Inter', sans-serif;
-      }
-      /* Custom scrollbar for webkit */
-      ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-      }
-      ::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 3px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
-      }
-    </style>
+    <link rel="stylesheet" href="/index.css" />
   <script type="importmap">
 {
   "imports": {
@@ -38,7 +21,8 @@
 }
 </script>
 </head>
-  <body class="bg-slate-50 text-slate-900 antialiased h-screen overflow-hidden selection:bg-emerald-500 selection:text-white">
+  <body>
     <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
   </body>
 </html>
